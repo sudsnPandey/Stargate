@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-personlist',
@@ -7,5 +8,9 @@ import { Component } from '@angular/core';
   styleUrl: './personlist.component.css'
 })
 export class PersonlistComponent {
-
+  constructor(private router: Router) {
+  }
+  addNewPerson(): void {
+    this.router.navigate(['/person/new']);
+  }
 }
