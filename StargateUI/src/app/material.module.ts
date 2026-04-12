@@ -9,6 +9,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatTableModule } from '@angular/material/table';
+
 
 const MATERIAL_MODULES = [
   MatButtonModule,
@@ -17,7 +19,8 @@ const MATERIAL_MODULES = [
   MatProgressSpinnerModule,
   MatInputModule,
   MatFormFieldModule,
-  MatToolbarModule
+  MatToolbarModule,
+  MatTableModule
 ];
 
 @NgModule({

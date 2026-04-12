@@ -73,7 +73,8 @@
               "buildTarget": "StargateUI:build:production"
             },
             "development": {
-              "buildTarget": "StargateUI:build:development"
+              "buildTarget": "StargateUI:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development",
