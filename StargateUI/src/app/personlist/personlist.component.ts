@@ -48,7 +48,7 @@ export class PersonlistComponent implements OnInit, AfterViewInit{
   ngAfterViewInit(): void {
     setTimeout(() => {
       this.datasource.paginator = this.paginator;
-    },100);
+    },500);
   }
 
   addNewPerson(): void {

@@ -2,6 +2,11 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  margin: 24px;
+}
+.app-header {
+    background-color: var(--primary-color);
 }
 
+.main {
+    padding: 24px;
+}
