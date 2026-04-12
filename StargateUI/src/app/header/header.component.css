@@ -1,7 +1,15 @@
 .nav-link {
     margin-right: 1rem;
 }
-
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+}
 .spacer {
   flex: 1 1 auto;
+}
+
+.toolbar {
+    background-color: var(--mat-sys-primary-fixed);
+    color: var(--mat-sys-on-primary);
 }

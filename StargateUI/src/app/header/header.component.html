@@ -17,15 +17,10 @@
   </div>
 </header>-->
 
-<mat-toolbar>
-  <a mat-button routerLink="/" class="logo">
-    <span class="logo-text">Stargate</span>
-  </a>
-  <span class="spacer"></span>
-  <button mat-stroked-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">
-      Personnel
-  </button>
-  <button mat-stroked-button routerLink="/duties" routerLinkActive="active" class="nav-link">
-        Duties
-  </button>
+<mat-toolbar color="primary">
+  <mat-toolbar-row>
+    <a mat-button routerLink="/">
+      <span class="logo-text">Stargate</span>
+    </a>
+  </mat-toolbar-row>
 </mat-toolbar>

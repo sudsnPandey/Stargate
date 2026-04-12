@@ -18,7 +18,7 @@ export class PersonlistComponent implements OnInit, AfterViewInit{
   columns = [
     {
       columnDef: 'id',
-      header: 'Id.',
+      header: 'Id',
       cell: (element: Person) => `${element.personId}`,
     },
     {
@@ -67,5 +67,9 @@ export class PersonlistComponent implements OnInit, AfterViewInit{
         console.error('Error fetching persons:', err);
       }
     });
+  }
+
+  viewPerson(name: string): void {
+    this.router.navigate(['/person', encodeURIComponent(name)]);
   }
 }
