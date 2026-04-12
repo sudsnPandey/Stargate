@@ -8,6 +8,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatToolbarModule } from '@angular/material/toolbar';
 
 const MATERIAL_MODULES = [
   MatButtonModule,
@@ -15,7 +16,8 @@ const MATERIAL_MODULES = [
   MatCardModule,
   MatProgressSpinnerModule,
   MatInputModule,
-  MatFormFieldModule
+  MatFormFieldModule,
+  MatToolbarModule
 ];
 
 @NgModule({

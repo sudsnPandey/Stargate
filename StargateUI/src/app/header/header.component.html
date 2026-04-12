@@ -1,12 +1,12 @@
-<header class="app-header">
-  <div class="header-content">
+<!--<header class="app-header">
+  <div class="header-content">-->
     <!-- Logo -->
-    <a routerLink="/" class="logo">
+    <!--<a routerLink="/" class="logo">
       <span class="logo-text">Stargate</span>
-    </a>
+    </a>-->
 
     <!-- Navigation -->
-    <nav class="nav">
+    <!--<nav class="nav">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">
         Personnel
       </a>
@@ -15,4 +15,17 @@
       </a>
     </nav>
   </div>
-</header>
+</header>-->
+
+<mat-toolbar>
+  <a mat-button routerLink="/" class="logo">
+    <span class="logo-text">Stargate</span>
+  </a>
+  <span class="spacer"></span>
+  <button mat-stroked-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">
+      Personnel
+  </button>
+  <button mat-stroked-button routerLink="/duties" routerLinkActive="active" class="nav-link">
+        Duties
+  </button>
+</mat-toolbar>
