@@ -36,6 +36,11 @@ export class PersonlistComponent implements OnInit, AfterViewInit{
       header: 'Duty',
       cell: (element: Person) => `${element.currentDutyTitle || '-'}`,
     },
+    {
+      columnDef: 'actions',
+      header: '',
+      cell: (element: Person) => ''
+    }
   ];
   displayedColumns = this.columns.map(c => c.columnDef);
 
