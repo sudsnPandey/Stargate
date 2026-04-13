@@ -1,11 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System.Data;
 
 namespace StargateAPI.Business.Data
 {
     public class StargateContext : DbContext
     {
-        public IDbConnection Connection => Database.GetDbConnection();
         public DbSet<Person> People { get; set; }
         public DbSet<AstronautDetail> AstronautDetails { get; set; }
         public DbSet<AstronautDuty> AstronautDuties { get; set; }
@@ -38,7 +36,7 @@ namespace StargateAPI.Business.Data
                     {
                         Id = 2,
                         Name = "Jane Doe"
-                    }
+    }
                 );
 
             modelBuilder.Entity<AstronautDetail>()

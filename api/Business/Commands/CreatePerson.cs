@@ -3,11 +3,14 @@ using MediatR.Pipeline;
 using Microsoft.EntityFrameworkCore;
 using StargateAPI.Business.Data;
 using StargateAPI.Controllers;
+using System.ComponentModel.DataAnnotations;
 
 namespace StargateAPI.Business.Commands
 {
     public class CreatePerson : IRequest<CreatePersonResult>
     {
+        [Required(ErrorMessage = "Name is required")]
+        [StringLength(100, MinimumLength = 1, ErrorMessage = "Name must be between 1 and 100 characters")]
         public required string Name { get; set; } = string.Empty;
     }
 
@@ -18,13 +21,15 @@ namespace StargateAPI.Business.Commands
         {
             _context = context;
         }
-        public Task Process(CreatePerson request, CancellationToken cancellationToken)
+        public async Task Process(CreatePerson request, CancellationToken cancellationToken)
         {
-            var person = _context.People.AsNoTracking().FirstOrDefault(z => z.Name == request.Name);
+            if (string.IsNullOrWhiteSpace(request.Name))
+                throw new BadHttpRequestException("Name is required");
 
-            if (person is not null) throw new BadHttpRequestException("Bad Request");
+            var person = await _context.People.AsNoTracking()
+                .FirstOrDefaultAsync(z => z.Name == request.Name, cancellationToken);
 
-            return Task.CompletedTask;
+            if (person is not null) throw new BadHttpRequestException("Person already exists");
         }
     }
 
@@ -36,23 +41,22 @@ namespace StargateAPI.Business.Commands
         {
             _context = context;
         }
+
         public async Task<CreatePersonResult> Handle(CreatePerson request, CancellationToken cancellationToken)
         {
-
-                var newPerson = new Person()
-                {
-                   Name = request.Name
-                };
+            var newPerson = new Person
+            {
+                Name = request.Name
+            };
 
                 await _context.People.AddAsync(newPerson);
 
-                await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
 
-                return new CreatePersonResult()
-                {
-                    Id = newPerson.Id
-                };
-          
+            return new CreatePersonResult
+            {
+                Id = newPerson.Id
+            };
         }
     }
 

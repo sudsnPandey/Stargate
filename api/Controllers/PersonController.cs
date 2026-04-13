@@ -6,7 +6,6 @@ using System.Net;
 
 namespace StargateAPI.Controllers
 {
-   
     [ApiController]
     [Route("[controller]")]
     public class PersonController : ControllerBase
@@ -22,18 +21,24 @@ namespace StargateAPI.Controllers
         {
             try
             {
-                var result = await _mediator.Send(new GetPeople()
-                {
-
-                });
+                var result = await _mediator.Send(new GetPeople());
 
                 return this.GetResponse(result);
             }
-            catch (Exception ex)
+            catch (BadHttpRequestException ex)
             {
-                return this.GetResponse(new BaseResponse()
+                return this.GetResponse(new BaseResponse
                 {
                     Message = ex.Message,
+                    Success = false,
+                    ResponseCode = (int)HttpStatusCode.BadRequest
+                });
+            }
+            catch (Exception)
+            {
+                return this.GetResponse(new BaseResponse
+                {
+                    Message = "An unexpected error occurred",
                     Success = false,
                     ResponseCode = (int)HttpStatusCode.InternalServerError
                 });
@@ -45,18 +50,35 @@ namespace StargateAPI.Controllers
         {
             try
             {
-                var result = await _mediator.Send(new GetPersonByName()
+                if (string.IsNullOrWhiteSpace(name))
+                    return this.GetResponse(new BaseResponse
+                    {
+                        Message = "Name is required",
+                        Success = false,
+                        ResponseCode = (int)HttpStatusCode.BadRequest
+                    });
+
+                var result = await _mediator.Send(new GetPersonByName
                 {
                     Name = name
                 });
 
                 return this.GetResponse(result);
             }
-            catch (Exception ex)
+            catch (BadHttpRequestException ex)
             {
-                return this.GetResponse(new BaseResponse()
+                return this.GetResponse(new BaseResponse
                 {
                     Message = ex.Message,
+                    Success = false,
+                    ResponseCode = (int)HttpStatusCode.BadRequest
+                });
+            }
+            catch (Exception)
+            {
+                return this.GetResponse(new BaseResponse
+                {
+                    Message = "An unexpected error occurred",
                     Success = false,
                     ResponseCode = (int)HttpStatusCode.InternalServerError
                 });
@@ -64,27 +86,40 @@ namespace StargateAPI.Controllers
         }
 
         [HttpPost("")]
-        public async Task<IActionResult> CreatePerson([FromBody] string name)
+        public async Task<IActionResult> CreatePerson([FromBody] CreatePerson request)
         {
             try
             {
-                var result = await _mediator.Send(new CreatePerson()
-                {
-                    Name = name
-                });
+                if (!ModelState.IsValid)
+                    return this.GetResponse(new BaseResponse
+                    {
+                        Message = "Invalid request",
+                        Success = false,
+                        ResponseCode = (int)HttpStatusCode.BadRequest
+                    });
+
+                var result = await _mediator.Send(request);
 
                 return this.GetResponse(result);
             }
-            catch (Exception ex)
+            catch (BadHttpRequestException ex)
             {
-                return this.GetResponse(new BaseResponse()
+                return this.GetResponse(new BaseResponse
                 {
                     Message = ex.Message,
+                    Success = false,
+                    ResponseCode = (int)HttpStatusCode.BadRequest
+                });
+            }
+            catch (Exception)
+            {
+                return this.GetResponse(new BaseResponse
+                {
+                    Message = "An unexpected error occurred",
                     Success = false,
                     ResponseCode = (int)HttpStatusCode.InternalServerError
                 });
             }
-
         }
     }
 }

@@ -3,18 +3,25 @@ using MediatR.Pipeline;
 using Microsoft.EntityFrameworkCore;
 using StargateAPI.Business.Data;
 using StargateAPI.Controllers;
-using System.Data;
+using System.ComponentModel.DataAnnotations;
 
 namespace StargateAPI.Business.Commands
 {
     public class CreateAstronautDuty : IRequest<CreateAstronautDutyResult>
     {
+        [Required(ErrorMessage = "Name is required")]
+        [StringLength(100, MinimumLength = 1, ErrorMessage = "Name must be between 1 and 100 characters")]
         public required string Name { get; set; }
 
+        [Required(ErrorMessage = "Rank is required")]
+        [StringLength(50, MinimumLength = 1, ErrorMessage = "Rank must be between 1 and 50 characters")]
         public required string Rank { get; set; }
 
+        [Required(ErrorMessage = "DutyTitle is required")]
+        [StringLength(100, MinimumLength = 1, ErrorMessage = "DutyTitle must be between 1 and 100 characters")]
         public required string DutyTitle { get; set; }
 
+        [Required(ErrorMessage = "DutyStartDate is required")]
         public DateTime DutyStartDate { get; set; }
     }
 
@@ -27,17 +34,23 @@ namespace StargateAPI.Business.Commands
             _context = context;
         }
 
-        public Task Process(CreateAstronautDuty request, CancellationToken cancellationToken)
+        public async Task Process(CreateAstronautDuty request, CancellationToken cancellationToken)
         {
-            var person = _context.People.AsNoTracking().FirstOrDefault(z => z.Name == request.Name);
+            var person = await _context.People.AsNoTracking()
+                .FirstOrDefaultAsync(z => z.Name == request.Name, cancellationToken);
 
-            if (person is null) throw new BadHttpRequestException("Bad Request");
-            // Rule : A Person will only ever hold one current Astronaut Duty Title, Start Date, and Rank at a time.
-            var verifyNoPreviousDuty = _context.AstronautDuties.FirstOrDefault(z => z.Rank == request.Rank && z.DutyTitle == request.DutyTitle && z.DutyStartDate == request.DutyStartDate);
+            if (person is null) throw new BadHttpRequestException("Person not found");
 
-            if (verifyNoPreviousDuty is not null) throw new BadHttpRequestException("Bad Request");
-            
-            return Task.CompletedTask;
+            var verifyNoPreviousDuty = await _context.AstronautDuties
+                .FirstOrDefaultAsync(z => z.PersonId == person.Id && z.Rank == request.Rank && z.DutyTitle == request.DutyTitle && z.DutyStartDate == request.DutyStartDate, cancellationToken);
+
+            if (verifyNoPreviousDuty is not null) throw new BadHttpRequestException("Duplicate astronaut duty");
+
+            var currentDuty = await _context.AstronautDuties
+                .FirstOrDefaultAsync(z => z.PersonId == person.Id && z.DutyEndDate == null, cancellationToken);
+
+            if (currentDuty is not null && currentDuty.DutyTitle == request.DutyTitle && currentDuty.Rank == request.Rank)
+                throw new BadHttpRequestException("A person may only hold one current Astronaut Duty Title, Start Date, and Rank at a time");
         }
     }
 
@@ -49,27 +62,29 @@ namespace StargateAPI.Business.Commands
         {
             _context = context;
         }
+
         public async Task<CreateAstronautDutyResult> Handle(CreateAstronautDuty request, CancellationToken cancellationToken)
         {
-            // Prevent SQL Injection attacks by using parameterized queries and Entity Framework's LINQ methods
-            var person = await _context.People.FirstOrDefaultAsync(z => z.Name == request.Name);
+            var person = await _context.People
+                .FirstOrDefaultAsync(z => z.Name == request.Name, cancellationToken);
 
-            if (person is null) throw new BadHttpRequestException("Bad Request");
+            if (person is null) throw new BadHttpRequestException("Person not found");
 
-            var astronautDetail = await _context.AstronautDetails.FirstOrDefaultAsync(z => z.PersonId == person.Id);
+            var astronautDetail = await _context.AstronautDetails
+                .FirstOrDefaultAsync(z => z.PersonId == person.Id, cancellationToken);
 
             if (astronautDetail == null)
             {
-                astronautDetail = new AstronautDetail();
-                astronautDetail.PersonId = person.Id;
-                astronautDetail.CurrentDutyTitle = request.DutyTitle;
-                astronautDetail.CurrentRank = request.Rank;
-                astronautDetail.CareerStartDate = request.DutyStartDate.Date;
-                if (request.DutyTitle == "RETIRED")
+                astronautDetail = new AstronautDetail
                 {
-                // Rule: A Person's Previous Duty End Date is set to the day before the New Astronaut Duty Start Date when a new Astronaut Duty is received for a Person.
-                    astronautDetail.CareerEndDate = request.DutyStartDate.AddDays(-1).Date;
-                }
+                    PersonId = person.Id,
+                    CurrentDutyTitle = request.DutyTitle,
+                    CurrentRank = request.Rank,
+                    CareerStartDate = request.DutyStartDate.Date,
+                    CareerEndDate = request.DutyTitle == "RETIRED"
+                        ? request.DutyStartDate.AddDays(-1).Date
+                        : null
+                };
 
                 await _context.AstronautDetails.AddAsync(astronautDetail);
             }
@@ -84,12 +99,10 @@ namespace StargateAPI.Business.Commands
                 _context.AstronautDetails.Update(astronautDetail);
             }
 
-            // Prevent SQL Injection Attacks by using EF and LINQ
-            // Rule: A Person's Previous Duty End Date is set to the day before the New Astronaut Duty Start Date when a new Astronaut Duty is received for a Person.
             var currentDuty = await _context.AstronautDuties
                 .Where(z => z.PersonId == person.Id && z.DutyEndDate == null)
                 .OrderByDescending(z => z.DutyStartDate)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (currentDuty != null)
             {
@@ -97,7 +110,7 @@ namespace StargateAPI.Business.Commands
                 _context.AstronautDuties.Update(currentDuty);
             }
 
-            var newAstronautDuty = new AstronautDuty()
+            var newAstronautDuty = new AstronautDuty
             {
                 PersonId = person.Id,
                 Rank = request.Rank,
@@ -108,9 +121,9 @@ namespace StargateAPI.Business.Commands
 
             await _context.AstronautDuties.AddAsync(newAstronautDuty);
 
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
 
-            return new CreateAstronautDutyResult()
+            return new CreateAstronautDutyResult
             {
                 Id = newAstronautDuty.Id
             };

@@ -3,11 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using StargateAPI.Business.Data;
 using StargateAPI.Business.Dtos;
 using StargateAPI.Controllers;
+using System.ComponentModel.DataAnnotations;
 
 namespace StargateAPI.Business.Queries
 {
     public class GetPersonByName : IRequest<GetPersonByNameResult>
     {
+        [Required(ErrorMessage = "Name is required")]
         public required string Name { get; set; } = string.Empty;
     }
 
@@ -23,7 +25,9 @@ namespace StargateAPI.Business.Queries
         {
             var result = new GetPersonByNameResult();
 
-            // Preventing SQL injection attacks by utilizing EF
+            if (string.IsNullOrWhiteSpace(request.Name))
+                throw new BadHttpRequestException("Name is required");
+
             var person = await _context.People
                 .Where(p => p.Name == request.Name)
                 .Select(p => new PersonAstronaut
@@ -35,7 +39,7 @@ namespace StargateAPI.Business.Queries
                     CareerStartDate = p.AstronautDetail != null ? p.AstronautDetail.CareerStartDate : null,
                     CareerEndDate = p.AstronautDetail != null ? p.AstronautDetail.CareerEndDate : null
                 })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             result.Person = person;
 

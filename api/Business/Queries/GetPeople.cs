@@ -8,21 +8,20 @@ namespace StargateAPI.Business.Queries
 {
     public class GetPeople : IRequest<GetPeopleResult>
     {
-
     }
 
     public class GetPeopleHandler : IRequestHandler<GetPeople, GetPeopleResult>
     {
-        public readonly StargateContext _context;
+        private readonly StargateContext _context;
         public GetPeopleHandler(StargateContext context)
         {
             _context = context;
         }
+
         public async Task<GetPeopleResult> Handle(GetPeople request, CancellationToken cancellationToken)
         {
             var result = new GetPeopleResult();
 
-            // Preventing SQL Injection attacks by using EF
             var people = await _context.People
                 .Select(p => new PersonAstronaut
                 {
@@ -33,7 +32,7 @@ namespace StargateAPI.Business.Queries
                     CareerStartDate = p.AstronautDetail != null ? p.AstronautDetail.CareerStartDate : null,
                     CareerEndDate = p.AstronautDetail != null ? p.AstronautDetail.CareerEndDate : null
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             result.People = people;
 
@@ -43,7 +42,6 @@ namespace StargateAPI.Business.Queries
 
     public class GetPeopleResult : BaseResponse
     {
-        public List<PersonAstronaut> People { get; set; } = new List<PersonAstronaut> { };
-
+        public List<PersonAstronaut> People { get; set; } = [];
     }
 }

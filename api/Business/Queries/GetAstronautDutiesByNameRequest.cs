@@ -3,15 +3,17 @@ using Microsoft.EntityFrameworkCore;
 using StargateAPI.Business.Data;
 using StargateAPI.Business.Dtos;
 using StargateAPI.Controllers;
+using System.ComponentModel.DataAnnotations;
 
 namespace StargateAPI.Business.Queries
 {
-    public class GetAstronautDutiesByName : IRequest<GetAstronautDutiesByNameResult>
+    public class GetAstronautDutiesByNameRequest : IRequest<GetAstronautDutiesByNameResult>
     {
+        [Required(ErrorMessage = "Name is required")]
         public string Name { get; set; } = string.Empty;
     }
 
-    public class GetAstronautDutiesByNameHandler : IRequestHandler<GetAstronautDutiesByName, GetAstronautDutiesByNameResult>
+    public class GetAstronautDutiesByNameHandler : IRequestHandler<GetAstronautDutiesByNameRequest, GetAstronautDutiesByNameResult>
     {
         private readonly StargateContext _context;
 
@@ -20,10 +22,13 @@ namespace StargateAPI.Business.Queries
             _context = context;
         }
 
-        public async Task<GetAstronautDutiesByNameResult> Handle(GetAstronautDutiesByName request, CancellationToken cancellationToken)
+        public async Task<GetAstronautDutiesByNameResult> Handle(GetAstronautDutiesByNameRequest request, CancellationToken cancellationToken)
         {
             var result = new GetAstronautDutiesByNameResult();
-            // Preventing SQL injection attacks by utilizing EF
+
+            if (string.IsNullOrWhiteSpace(request.Name))
+                throw new BadHttpRequestException("Name is required");
+
             var person = await _context.People
                 .Where(p => p.Name == request.Name)
                 .Select(p => new PersonAstronaut
@@ -35,20 +40,19 @@ namespace StargateAPI.Business.Queries
                     CareerStartDate = p.AstronautDetail != null ? p.AstronautDetail.CareerStartDate : null,
                     CareerEndDate = p.AstronautDetail != null ? p.AstronautDetail.CareerEndDate : null
                 })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (person == null)
+                throw new BadHttpRequestException("Person not found");
 
             result.Person = person;
 
-            // Preventing SQL injection attacks by utilizing EF
-            if (person != null)
-            {
-                var duties = await _context.AstronautDuties
-                    .Where(d => d.PersonId == person.PersonId)
-                    .OrderByDescending(d => d.DutyStartDate)
-                    .ToListAsync();
+            var duties = await _context.AstronautDuties
+                .Where(d => d.PersonId == person.PersonId)
+                .OrderByDescending(d => d.DutyStartDate)
+                .ToListAsync(cancellationToken);
 
-                result.AstronautDuties = duties;
-            }
+            result.AstronautDuties = duties;
 
             return result;
         }
