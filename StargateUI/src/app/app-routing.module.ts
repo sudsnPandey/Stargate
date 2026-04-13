@@ -3,11 +3,13 @@ import { RouterModule, Routes } from '@angular/router';
 import { PersonlistComponent } from './personlist/personlist.component';
 import { AddpersonComponent } from './addperson/addperson.component';
 import { PersondetailComponent } from './persondetail/persondetail.component';
+import { UpdatepersonComponent } from './updateperson/updateperson.component';
 
 const routes: Routes = [
   { path: "", component: PersonlistComponent },
-  { path: "person/new", component: AddpersonComponent },
-  { path: "person/:name", component: PersondetailComponent}
+  { path: "persons/new", component: AddpersonComponent },
+  { path: "persons/:name/edit", component: UpdatepersonComponent},
+  { path: "persons/:name", component: PersondetailComponent },
 ];
 
 @NgModule({

@@ -12,6 +12,7 @@ import { MaterialModule } from './material.module';
 import { AddpersonComponent } from './addperson/addperson.component';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { PersondetailComponent } from './persondetail/persondetail.component';
+import { UpdatepersonComponent } from './updateperson/updateperson.component';
 
 @NgModule({
   declarations: [
@@ -19,7 +20,8 @@ import { PersondetailComponent } from './persondetail/persondetail.component';
     HeaderComponent,
     PersonlistComponent,
     AddpersonComponent,
-    PersondetailComponent
+    PersondetailComponent,
+    UpdatepersonComponent
   ],
   imports: [
     BrowserModule,

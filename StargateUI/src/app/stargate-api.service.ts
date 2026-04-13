@@ -34,7 +34,7 @@ export class StargateApiService {
   }
 
   // Create a new duty
-  createDuty(person: Person): Observable<CreateDutyResponse> {
+  createUpdateDuty(person: Person): Observable<CreateDutyResponse> {
     return this.httpClient.post<CreateDutyResponse>(`${this.apiUrl}/AstronautDuty`, this.toDutyRequest(person), {
       headers: { 'Content-Type': 'application/json' }
     }).pipe(

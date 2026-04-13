@@ -57,7 +57,7 @@ export class PersonlistComponent implements OnInit, AfterViewInit{
   }
 
   addNewPerson(): void {
-    this.router.navigate(['/person/new']);
+    this.router.navigate(['/persons/new']);
   }
   getAllPersons(): void {
     this.stargateApiService.getAllPeople().subscribe({
@@ -75,6 +75,6 @@ export class PersonlistComponent implements OnInit, AfterViewInit{
   }
 
   viewPerson(name: string): void {
-    this.router.navigate(['/person', encodeURIComponent(name)]);
+    this.router.navigate(['/persons', encodeURIComponent(name)]);
   }
 }

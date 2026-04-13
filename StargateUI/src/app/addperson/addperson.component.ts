@@ -25,9 +25,8 @@ export class AddpersonComponent {
       next: (response) => {
         if (response.success) {
           // lets create a duty if exists
-          console.log(this.person.currentRank, this.person.currentDutyTitle);
           if (this.person.currentRank || this.person.currentDutyTitle) {
-            this.stargateApiService.createDuty(this.person).subscribe({
+            this.stargateApiService.createUpdateDuty(this.person).subscribe({
               next: (response2) => {
                 if (response2.success) {
                   this.router.navigate(['/']);

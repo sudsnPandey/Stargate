@@ -1,0 +1,56 @@
+<div class="page">
+  <button mat-button (click)="goBack()" class="back-btn">
+    <mat-icon>arrow_back</mat-icon>
+    Back
+  </button>
+
+  <mat-card class="form-card">
+    <mat-card-header class="form-header">
+      <div mat-card-avatar class="form-avatar">
+        <mat-icon>edit</mat-icon>
+      </div>
+      <mat-card-title>Update {{this.name}}</mat-card-title>
+      <mat-card-subtitle>Update Astronaut duties</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <form (ngSubmit)="onSubmit()">
+        <!--Full Name-->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Full Name</mat-label>
+          <input matInput type="text" [(ngModel)]="person.name" name="name" placeholder="Enter full name" maxlength="100" required disabled>
+          <mat-icon matSuffix>person</mat-icon>
+          <mat-hint>Contact your admin to change this value</mat-hint>
+        </mat-form-field>
+        <!--Rank-->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Rank</mat-label>
+          <input matInput type="text" [(ngModel)]="person.currentRank" name="rank" placeholder="Enter Rank" required>
+        </mat-form-field>
+        <!--Duty Title-->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Duty Title</mat-label>
+          <input matInput type="text" [(ngModel)]="person.currentDutyTitle" name="duty" placeholder="Enter duty title" required>
+        </mat-form-field>
+
+        <!--Duty Start Date-->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Duty Start Date</mat-label>
+          <input matInput [matDatepicker]="picker" [min]="minDate" [(ngModel)]="person.careerStartDate" name="startDate" placeholder="Select Start Date" required>
+          <mat-hint>MM/DD/YYYY</mat-hint>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="goBack()">Cancel</button>
+          <button mat-raised-button color="primary" type="submit">
+            <mat-icon>edit</mat-icon>
+            Update Personnel
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
