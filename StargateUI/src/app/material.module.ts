@@ -10,6 +10,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTableModule } from '@angular/material/table';
+import { MatListModule } from '@angular/material/list';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 
 
 const MATERIAL_MODULES = [
@@ -20,7 +22,9 @@ const MATERIAL_MODULES = [
   MatInputModule,
   MatFormFieldModule,
   MatToolbarModule,
-  MatTableModule
+  MatTableModule,
+  MatListModule,
+  MatDatepickerModule
 ];
 
 @NgModule({

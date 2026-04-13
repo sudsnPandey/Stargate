@@ -1,0 +1,38 @@
+<div class="page">
+  <button mat-button (click)="goBack()" class="back-btn">
+    <mat-icon>arrow_back</mat-icon>
+    Back to Personnel
+  </button>
+  <mat-card class="profile-card">
+    <mat-card-header class="profile-header">
+      <div mat-card-avatar class="profile-avatar">{{ name.charAt(0).toUpperCase() }}</div>
+      <mat-card-title>{{ name }}</mat-card-title>
+      <mat-card-subtitle>Rank : {{ detail?.currentRank || 'Unassigned' }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      
+      <mat-list>
+        <mat-list-item>
+          <mat-icon matListItemIcon>work</mat-icon>
+          <span matListItemTitle>Current Duty</span>
+          <span matListItemLine>{{ detail?.currentDutyTitle || 'Unassigned' }}</span>
+        </mat-list-item>
+        <mat-list-item>
+          <mat-icon matListItemIcon>event</mat-icon>
+          <span matListItemTitle>Career Start</span>
+          <span matListItemLine>{{ formatDate(detail?.careerStartDate || null) }}</span>
+        </mat-list-item>
+        <mat-list-item *ngIf="detail?.careerEndDate">
+          <mat-icon matListItemIcon>event_busy</mat-icon>
+          <span matListItemTitle>Career End</span>
+          <span matListItemLine>{{ formatDate(detail?.careerEndDate || null) }}</span>
+        </mat-list-item>
+      </mat-list>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-raised-button color="primary" (click)="update()">
+        <mat-icon>edit</mat-icon>Update
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

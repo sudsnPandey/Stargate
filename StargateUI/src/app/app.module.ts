@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -10,13 +11,15 @@ import { PersonlistComponent } from './personlist/personlist.component';
 import { MaterialModule } from './material.module';
 import { AddpersonComponent } from './addperson/addperson.component';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import { PersondetailComponent } from './persondetail/persondetail.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     HeaderComponent,
     PersonlistComponent,
-    AddpersonComponent
+    AddpersonComponent,
+    PersondetailComponent
   ],
   imports: [
     BrowserModule,
@@ -26,7 +29,7 @@ import { MatPaginatorModule } from '@angular/material/paginator';
     HttpClientModule,
     MatPaginatorModule,
   ],
-  providers: [],
+  providers: [provideNativeDateAdapter()],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

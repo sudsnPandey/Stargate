@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { CreatePersonResponse, GetAllPersonsResponse } from './models/models';
+import { CreateDutyResponse, CreatePersonResponse, GetAllPersonsResponse, Person, PersonResponse } from './models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -20,8 +20,8 @@ export class StargateApiService {
   }
 
   // Create a new person
-  createPerson(name: string): Observable<CreatePersonResponse> {
-    return this.httpClient.post<CreatePersonResponse>(`${this.apiUrl}/Person`, JSON.stringify(name), {
+  createPerson(person: Person): Observable<CreatePersonResponse> {
+    return this.httpClient.post<CreatePersonResponse>(`${this.apiUrl}/Person`, JSON.stringify(person.name), {
       headers: { 'Content-Type': 'application/json' }
     }).pipe(
       catchError(this.handleError<CreatePersonResponse>({
@@ -30,6 +30,20 @@ export class StargateApiService {
         responseCode: 503,
         id: 0
       }, 'createPerson'))
+    );
+  }
+
+  // Create a new duty
+  createDuty(person: Person): Observable<CreateDutyResponse> {
+    return this.httpClient.post<CreateDutyResponse>(`${this.apiUrl}/AstronautDuty`, this.toDutyRequest(person), {
+      headers: { 'Content-Type': 'application/json' }
+    }).pipe(
+      catchError(this.handleError<CreateDutyResponse>({
+        success: false,
+        message: 'Backend server is not running. Please start the API server.',
+        responseCode: 503,
+        id: 0
+      }, 'CreateDuty'))
     );
   }
 
@@ -45,4 +59,27 @@ export class StargateApiService {
         } as GetAllPersonsResponse, 'getAllPeople'))
     );
   }
+
+  // Get a single person
+  getSinglePerson(name: string): Observable<PersonResponse> {
+    return this.httpClient.get<PersonResponse>(`${this.apiUrl}/Person/${name}`)
+      .pipe(
+        catchError(this.handleError<PersonResponse>({
+          success: false,
+          message: 'Backend server is not running. Please start the API server.',
+          responseCode: 503,
+          person: {} as Person
+        }, 'getSinglePerson'))
+    )
+  };
+
+  // Mappers
+  toDutyRequest(person: Person): string {
+    return JSON.stringify({
+      name: person.name,
+      rank: person.currentRank,
+      dutyTitle: person.currentDutyTitle,
+      dutyStartDate: person.careerStartDate
+    });
+  };
 }

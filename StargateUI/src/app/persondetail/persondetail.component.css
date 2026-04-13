@@ -1,0 +1,38 @@
+
+.profile-card {
+  align-self: start;
+  position: sticky;
+  top: 80px;
+  max-width: 800px;
+}
+
+.profile-header {
+  background: linear-gradient(135deg, #3f51b5, #303f9f);
+  color: white;
+  border-radius: 4px 4px 0 0;
+  padding: 24px 16px 16px;
+}
+
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: white;
+  color: #3f51b5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.profile-header .mat-card-title {
+  color: white;
+}
+
+.profile-header .mat-card-subtitle {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+

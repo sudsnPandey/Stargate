@@ -16,11 +16,31 @@
     <mat-card-content>
 
       <form (ngSubmit)="onSubmit()">
+        <!--Full Name-->
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Full Name</mat-label>
-          <input matInput type="text" [(ngModel)]="name" name="name" placeholder="Enter full name" maxlength="100" required>
+          <input matInput type="text" [(ngModel)]="person.name" name="name" placeholder="Enter full name" maxlength="100" required>
           <mat-icon matSuffix>person</mat-icon>
           <mat-hint>Maximum 100 characters</mat-hint>
+        </mat-form-field>
+        <!--Rank-->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Rank</mat-label>
+          <input matInput type="text" [(ngModel)]="person.currentRank" name="rank" placeholder="Enter Rank">
+        </mat-form-field>
+        <!--Duty Title-->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Duty Title</mat-label>
+          <input matInput type="text" [(ngModel)]="person.currentDutyTitle" name="duty" placeholder="Enter duty title" >
+        </mat-form-field>
+
+        <!--Duty Start Date-->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Duty Start Date</mat-label>
+          <input matInput [matDatepicker]="picker" [min]="minDate" [(ngModel)]="person.careerStartDate" name="startDate" placeholder="Select Start Date">
+          <mat-hint>MM/DD/YYYY</mat-hint>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
         </mat-form-field>
 
         <div class="form-actions">

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { StargateApiService } from '../stargate-api.service';
+import { Person } from '../models/models';
 
 @Component({
   selector: 'app-addperson',
@@ -9,7 +10,9 @@ import { StargateApiService } from '../stargate-api.service';
   styleUrl: './addperson.component.css'
 })
 export class AddpersonComponent {
-  name: string = "";
+  readonly minDate = new Date();
+  person: Person = {} as Person;
+  
   loading: boolean = false;
   constructor(private router: Router, private stargateApiService: StargateApiService) { }
 
@@ -18,10 +21,29 @@ export class AddpersonComponent {
   }
 
   onSubmit(): void {
-    this.stargateApiService.createPerson(this.name).subscribe({
+    this.stargateApiService.createPerson(this.person).subscribe({
       next: (response) => {
         if (response.success) {
-          this.router.navigate(['/']);
+          // lets create a duty if exists
+          console.log(this.person.currentRank, this.person.currentDutyTitle);
+          if (this.person.currentRank || this.person.currentDutyTitle) {
+            this.stargateApiService.createDuty(this.person).subscribe({
+              next: (response2) => {
+                if (response2.success) {
+                  this.router.navigate(['/']);
+                }
+                else {
+                  console.error(`Error creating duty for ${this.person.name}`, response2.message);
+                }
+              },
+              error: (error) => {
+                console.error(`Error creating duty for ${this.person.name}`);
+              }
+            });
+          }
+          else {
+            this.router.navigate(['/']);
+          }
         } else {
           console.error(response.message);
         }
@@ -31,4 +53,5 @@ export class AddpersonComponent {
       }
     });
   }
+
 }
