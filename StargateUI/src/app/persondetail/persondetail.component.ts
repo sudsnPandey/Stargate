@@ -41,10 +41,6 @@ export class PersondetailComponent implements OnInit{
     return new Date(date).toLocaleDateString();
   }
 
-  canUpdate(): boolean {
-    return !this.detail?.currentRank && !this.detail?.currentDutyTitle;
-  }
-
   update(): void {
     this.router.navigate([`/persons/${encodeURIComponent(this.name)}/edit`]);
   }

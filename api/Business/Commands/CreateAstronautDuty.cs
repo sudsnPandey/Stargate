@@ -1,10 +1,9 @@
-﻿using Dapper;
-using MediatR;
+﻿using MediatR;
 using MediatR.Pipeline;
 using Microsoft.EntityFrameworkCore;
 using StargateAPI.Business.Data;
 using StargateAPI.Controllers;
-using System.Net;
+using System.Data;
 
 namespace StargateAPI.Business.Commands
 {
@@ -33,11 +32,11 @@ namespace StargateAPI.Business.Commands
             var person = _context.People.AsNoTracking().FirstOrDefault(z => z.Name == request.Name);
 
             if (person is null) throw new BadHttpRequestException("Bad Request");
-
-            var verifyNoPreviousDuty = _context.AstronautDuties.FirstOrDefault(z => z.DutyTitle == request.DutyTitle && z.DutyStartDate == request.DutyStartDate);
+            // Rule : A Person will only ever hold one current Astronaut Duty Title, Start Date, and Rank at a time.
+            var verifyNoPreviousDuty = _context.AstronautDuties.FirstOrDefault(z => z.Rank == request.Rank && z.DutyTitle == request.DutyTitle && z.DutyStartDate == request.DutyStartDate);
 
             if (verifyNoPreviousDuty is not null) throw new BadHttpRequestException("Bad Request");
-
+            
             return Task.CompletedTask;
         }
     }
@@ -52,14 +51,12 @@ namespace StargateAPI.Business.Commands
         }
         public async Task<CreateAstronautDutyResult> Handle(CreateAstronautDuty request, CancellationToken cancellationToken)
         {
+            // Prevent SQL Injection attacks by using parameterized queries and Entity Framework's LINQ methods
+            var person = await _context.People.FirstOrDefaultAsync(z => z.Name == request.Name);
 
-            var query = $"SELECT * FROM [Person] WHERE \'{request.Name}\' = Name";
+            if (person is null) throw new BadHttpRequestException("Bad Request");
 
-            var person = await _context.Connection.QueryFirstOrDefaultAsync<Person>(query);
-
-            query = $"SELECT * FROM [AstronautDetail] WHERE {person.Id} = PersonId";
-
-            var astronautDetail = await _context.Connection.QueryFirstOrDefaultAsync<AstronautDetail>(query);
+            var astronautDetail = await _context.AstronautDetails.FirstOrDefaultAsync(z => z.PersonId == person.Id);
 
             if (astronautDetail == null)
             {
@@ -70,11 +67,11 @@ namespace StargateAPI.Business.Commands
                 astronautDetail.CareerStartDate = request.DutyStartDate.Date;
                 if (request.DutyTitle == "RETIRED")
                 {
-                    astronautDetail.CareerEndDate = request.DutyStartDate.Date;
+                // Rule: A Person's Previous Duty End Date is set to the day before the New Astronaut Duty Start Date when a new Astronaut Duty is received for a Person.
+                    astronautDetail.CareerEndDate = request.DutyStartDate.AddDays(-1).Date;
                 }
 
                 await _context.AstronautDetails.AddAsync(astronautDetail);
-
             }
             else
             {
@@ -87,14 +84,17 @@ namespace StargateAPI.Business.Commands
                 _context.AstronautDetails.Update(astronautDetail);
             }
 
-            query = $"SELECT * FROM [AstronautDuty] WHERE {person.Id} = PersonId Order By DutyStartDate Desc";
+            // Prevent SQL Injection Attacks by using EF and LINQ
+            // Rule: A Person's Previous Duty End Date is set to the day before the New Astronaut Duty Start Date when a new Astronaut Duty is received for a Person.
+            var currentDuty = await _context.AstronautDuties
+                .Where(z => z.PersonId == person.Id && z.DutyEndDate == null)
+                .OrderByDescending(z => z.DutyStartDate)
+                .FirstOrDefaultAsync();
 
-            var astronautDuty = await _context.Connection.QueryFirstOrDefaultAsync<AstronautDuty>(query);
-
-            if (astronautDuty != null)
+            if (currentDuty != null)
             {
-                astronautDuty.DutyEndDate = request.DutyStartDate.AddDays(-1).Date;
-                _context.AstronautDuties.Update(astronautDuty);
+                currentDuty.DutyEndDate = request.DutyStartDate.AddDays(-1).Date;
+                _context.AstronautDuties.Update(currentDuty);
             }
 
             var newAstronautDuty = new AstronautDuty()
