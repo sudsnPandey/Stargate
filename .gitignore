@@ -7,3 +7,7 @@
 /StargateAPI.Tests/TestResults/5484803f-0a55-4fcc-9454-eb775ae8c9b3
 *.xml
 /StargateUI/obj/Debug/StargateUI.esproj.FileListAbsolute.txt
+/api/starbase.db
+/api/starbase.db-shm
+/api/starbase.db-wal
+/Steps taken to fix the solutioning.txt
