@@ -1,0 +1,9 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/StargateAPI.Tests/bin/Debug/net10.0
+/StargateAPI.Tests/obj
+/StargateAPI.Tests/TestResults/5484803f-0a55-4fcc-9454-eb775ae8c9b3
+*.xml
+/StargateUI/obj/Debug/StargateUI.esproj.FileListAbsolute.txt
