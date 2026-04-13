@@ -21,7 +21,7 @@ export class StargateApiService {
 
   // Create a new person
   createPerson(person: Person): Observable<CreatePersonResponse> {
-    return this.httpClient.post<CreatePersonResponse>(`${this.apiUrl}/Person`, JSON.stringify(person.name), {
+    return this.httpClient.post<CreatePersonResponse>(`${this.apiUrl}/Person`, JSON.stringify(person), {
       headers: { 'Content-Type': 'application/json' }
     }).pipe(
       catchError(this.handleError<CreatePersonResponse>({

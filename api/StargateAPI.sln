@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StargateAPI", "StargateAPI.
 EndProject
 Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "StargateUI", "..\StargateUI\StargateUI.esproj", "{8010D3A4-DBC6-F1AF-1E6D-93AC317A719E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StargateAPI.Tests", "..\StargateAPI.Tests\StargateAPI.Tests.csproj", "{712B220A-C982-44B2-A82F-F9ED10D83185}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,6 +25,10 @@ Global
 		{8010D3A4-DBC6-F1AF-1E6D-93AC317A719E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8010D3A4-DBC6-F1AF-1E6D-93AC317A719E}.Release|Any CPU.Build.0 = Release|Any CPU
 		{8010D3A4-DBC6-F1AF-1E6D-93AC317A719E}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{712B220A-C982-44B2-A82F-F9ED10D83185}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{712B220A-C982-44B2-A82F-F9ED10D83185}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{712B220A-C982-44B2-A82F-F9ED10D83185}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{712B220A-C982-44B2-A82F-F9ED10D83185}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
